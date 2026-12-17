@@ -1,14 +1,11 @@
 def extract_audio_features(audio, sr):
-
     y = np.asarray(audio, dtype=np.float32)
 
     if y.ndim == 2:
         y = np.mean(y, axis=0)
 
     if sr != 22050:
-        y = librosa.resample(
-            y, orig_sr=sr, target_sr=22050
-        )
+        y = librosa.resample(y, orig_sr=sr, target_sr=22050)
         sr = 22050
 
     y, _ = librosa.effects.trim(y)
@@ -16,37 +13,27 @@ def extract_audio_features(audio, sr):
     if len(y) < 2048:
         raise ValueError("Audio too short")
 
-    mfcc = librosa.feature.mfcc(
-        y=y, sr=sr, n_mfcc=13
-    )
+    zcr = librosa.feature.zero_crossing_rate(y)[0]
+    rms = librosa.feature.rms(y=y)[0]
+    centroid = librosa.feature.spectral_centroid(y=y, sr=sr)[0]
+    bandwidth = librosa.feature.spectral_bandwidth(y=y, sr=sr)[0]
+    rolloff = librosa.feature.spectral_rolloff(y=y, sr=sr)[0]
+    mfcc = librosa.feature.mfcc(y=y, sr=sr, n_mfcc=13)
 
-    mfcc_mean = np.mean(mfcc, axis=1)
-    mfcc_std = np.std(mfcc, axis=1)
+    features = np.array([
+        np.mean(zcr), np.std(zcr),
+        np.median(y), np.percentile(y, 25),
+        np.percentile(y, 75), np.percentile(y, 75)-np.percentile(y, 25),
+        np.mean(np.abs(y)), np.std(y),
+        np.mean(rms), np.std(rms),
+        np.mean(centroid), np.mean(bandwidth),
+        np.mean(mfcc[0]), np.mean(mfcc[1]),
+        np.mean(mfcc[2]), np.mean(mfcc[3]),
+        np.mean(rolloff), np.std(rolloff),
+        np.mean(mfcc[4]), np.mean(mfcc[5])
+    ], dtype=np.float32)
 
-    centroid = librosa.feature.spectral_centroid(
-        y=y, sr=sr
-    )
-
-    zcr = librosa.feature.zero_crossing_rate(y)
-
-    rms = librosa.feature.rms(y=y)
-
-    pitch = librosa.yin(
-        y, fmin=65, fmax=500, sr=sr
-    )
-
-    features = np.concatenate([
-        mfcc_mean,
-        mfcc_std,
-        [np.mean(centroid)],
-        [np.std(centroid)],
-        [np.mean(zcr)],
-        [np.mean(rms)],
-        [np.mean(pitch)],
-        [np.std(pitch)]
-    ])
-
-    return features 
+    return features
 import streamlit as st
 import librosa
 import numpy as np
