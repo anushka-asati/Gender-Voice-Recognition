@@ -66,6 +66,9 @@ if uploaded_file is not None:
         features = np.array(features).reshape(1, -1)
 
         prediction = model.predict(features)[0]
+        print("Extracted Features:", features)
+print("Predicted:", model.predict(features))
+print("Probabilities:", model.predict_proba(features))
 
         st.subheader("Prediction Result")
         st.success(f"Predicted Voice Category: {prediction}")
