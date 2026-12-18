@@ -61,14 +61,14 @@ if uploaded_file is not None:
             BytesIO(uploaded_file.getvalue()),
             sr=22050
         )
-
-        features = extract_audio_features(audio, sr)
+features = extract_audio_features(audio, sr)
         features = np.array(features).reshape(1, -1)
 
-        prediction = model.predict(features)[0]
         print("Extracted Features:", features)
-print("Predicted:", model.predict(features))
-print("Probabilities:", model.predict_proba(features))
+        print("Predicted:", model.predict(features))
+        print("Probabilities:", model.predict_proba(features))
+
+        prediction = model.predict(features)[0]
 
         st.subheader("Prediction Result")
         st.success(f"Predicted Voice Category: {prediction}")
